@@ -2,10 +2,21 @@
   "manifest_version": 3,
   "name": "TimeZync",
   "version": "1.0",
+  "author": "kamaelxiii",
   "description": "Multi-timezone comparison and conversion with automatic DST handling.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Open TimeZync"
+    "default_title": "Open TimeZync",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "permissions": [
     "storage"
