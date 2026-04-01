@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Universal Time Sync</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="lib/luxon.min.js"></script>
+  <script src="storage.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+        <div class="top-row">
+          <label for="primary-time">Primary Time Scrubber:</label>
+          <div class="sub-actions">
+            <label class="toggle-lbl"><input type="checkbox" id="scrubb-toggle-cb"> Scrub Mode</label>
+            <label class="toggle-lbl"><input type="checkbox" id="format-toggle-cb"> 24h</label>
+            <button id="view-toggle-btn" class="icon-btn small-icn" title="Toggle Grid/List View">☰</button>
+            <button id="theme-btn" class="icon-btn small-icn" title="Toggle Light/Dark Theme">🌙</button>
+            <button id="reset-btn" title="Reset to Realtime" class="icon-btn small-icn">↻</button>
+            <button id="pin-btn" title="Pop out into pinned window" class="icon-btn small-icn">📌</button>
+          </div>
+        </div>
+        <div class="scrubber-row" style="display: flex; gap: 8px; align-items: center;">
+          <div style="position: relative; flex: 1; min-width: 0;">
+            <input type="datetime-local" id="primary-time" step="1" style="width: 100%; box-sizing: border-box; padding-right: 120px;">
+            <input type="text" id="unix-timestamp" title="Paste Unix time to convert" style="position: absolute; right: 28px; top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: 600; font-size: 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; letter-spacing: 0.5px; padding: 2px 4px; border-radius: 4px; border: 1px solid transparent; background: transparent; transition: background 0.2s, color 0.2s; width: 85px; text-align: right; cursor: text; outline: none; border-right: none;">
+            <button id="unix-copy-btn" title="Copy Unix Timestamp" style="position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: transparent; border: none; cursor: pointer; color: var(--text-secondary); width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 4px; transition: color 0.2s;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            </button>
+          </div>
+          <button id="custom-cal-icon" title="Toggle Calendar Picker" style="background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 6px; width: 36px; height: 36px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-secondary); flex-shrink: 0; padding: 0;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="slider-row" style="margin-top: 6px; display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 0.70rem; color: var(--text-secondary); font-variant-numeric: tabular-nums;">00:00</span>
+          <input type="range" id="hour-slider" min="0" max="1439" value="0" style="flex: 1; cursor: grab;">
+          <span style="font-size: 0.70rem; color: var(--text-secondary); font-variant-numeric: tabular-nums;">23:59</span>
+        </div>
+    </header>
+
+    <div class="action-bar">
+      <input type="text" id="tz-search" placeholder="Search timezone (e.g. Europe/London)...">
+      <div id="custom-dropdown" class="custom-dropdown"></div>
+      <button id="add-tz-btn" title="Add Timezone">Add</button>
+    </div>
+
+    <div class="timezone-list" id="timezone-list">
+      <!-- Timezone cards go here -->
+    </div>
+  </div>
+</body>
+</html>

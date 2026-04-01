@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "TimeZync",
+  "version": "1.0",
+  "description": "Multi-timezone comparison and conversion with automatic DST handling.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Open TimeZync"
+  },
+  "permissions": [
+    "storage"
+  ]
+}

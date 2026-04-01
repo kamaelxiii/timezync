@@ -1,0 +1,460 @@
+:root {
+  --bg-color: #0f172a; 
+  --card-bg: rgba(30, 41, 59, 0.7); 
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --accent: #3b82f6; 
+  --accent-hover: #2563eb;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --danger: #ef4444;
+  --header-bg: rgba(15, 23, 42, 0.9);
+  --input-bg: rgba(255, 255, 255, 0.05);
+  --icon-btn-bg: rgba(255, 255, 255, 0.1);
+  --icon-btn-hover: rgba(255, 255, 255, 0.2);
+  --calendar-filter: invert(1);
+}
+
+body.light-mode {
+  --bg-color: #f8fafc;
+  --card-bg: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --border-color: rgba(0, 0, 0, 0.1);
+  --danger: #dc2626;
+  --header-bg: rgba(248, 250, 252, 0.9);
+  --input-bg: rgba(0, 0, 0, 0.03);
+  --icon-btn-bg: rgba(0, 0, 0, 0.05);
+  --icon-btn-hover: rgba(0, 0, 0, 0.1);
+  --calendar-filter: none;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  width: 480px;
+  max-height: 540px;
+  overflow-y: auto;
+}
+
+/* Make detached window perfectly responsive, filling 100vw! */
+body.pinned-mode {
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100vh !important;
+  max-height: none !important;
+  overflow: hidden;
+}
+
+body.pinned-mode .container {
+  height: 100vh;
+}
+
+body.pinned-mode .timezone-list {
+  max-height: none !important;
+  flex: 1;
+}
+
+body.pinned-mode #pin-btn {
+  display: none !important;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  background: var(--header-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.header-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.scrubber-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+input[type="datetime-local"],
+input[type="text"] {
+  flex: 1;
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}
+
+#custom-cal-icon {
+  transition: color 0.2s;
+}
+
+#custom-cal-icon:hover {
+  stroke: var(--text-primary);
+}
+
+input[type="datetime-local"]:focus,
+input[type="text"]:focus {
+  border-color: var(--accent);
+}
+
+.icon-btn {
+  background: var(--icon-btn-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: 6px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.2rem;
+  transition: all 0.2s;
+}
+
+.icon-btn:hover {
+  background: var(--icon-btn-hover);
+}
+
+.top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sub-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggle-lbl {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.icon-btn.small-icn {
+  width: 28px;
+  height: 28px;
+  font-size: 1rem;
+}
+
+.icon-btn.txt-btn {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0 16px;
+  height: 38px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+
+.action-bar {
+  padding: 12px 16px;
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-color);
+  position: relative;
+}
+
+.custom-dropdown {
+  position: absolute;
+  top: calc(100% - 8px);
+  left: 16px;
+  width: calc(100% - 90px);
+  max-height: 200px;
+  overflow-y: auto;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+}
+
+.custom-dropdown.visible {
+  display: flex;
+}
+
+.dropdown-item {
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item:hover {
+  background: var(--accent);
+  color: white;
+}
+
+button#add-tz-btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+button#add-tz-btn:hover {
+  background: var(--accent-hover);
+}
+
+.timezone-list {
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.tz-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 12px;
+  position: relative;
+  display: block;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s, background 0.2s;
+  cursor: grab;
+}
+
+.tz-card:active {
+  cursor: grabbing;
+}
+
+.tz-card:hover {
+  transform: translateY(-1px);
+}
+
+.tz-card.drag-over {
+  border-color: var(--accent);
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.tz-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.tz-header {
+  display: flex;
+  flex-direction: column;
+  padding-right: 22px;
+}
+
+.tz-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+}
+
+.day-pill {
+  font-size: 0.60rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 12px;
+  margin-left: 6px;
+  display: inline-block;
+}
+.day-pill.plus {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+}
+.day-pill.minus {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.tz-relative-diff {
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-size: 0.65rem;
+  margin-left: 6px;
+  border-left: 1px solid var(--border-color);
+  padding-left: 6px;
+}
+
+/* Range Slider Styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--input-bg);
+  height: 6px;
+  border-radius: 3px;
+  outline: none;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  border: none;
+  transition: transform 0.1s;
+}
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+.tz-offset {
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+.tz-body {
+  margin-top: 2px;
+}
+
+.tz-time {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+}
+
+.tz-date {
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+}
+
+.remove-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  pointer-events: auto;
+  transition: color 0.2s, background 0.2s;
+}
+
+.remove-btn:hover {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+/* LIST MODE (Hyper Dense) */
+.timezone-list.list-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.timezone-list.list-mode .tz-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 6px 12px;
+}
+
+.timezone-list.list-mode .tz-info {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.timezone-list.list-mode .tz-header {
+  padding-right: 0;
+  max-width: 50%;
+}
+
+.timezone-list.list-mode .tz-offset {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.timezone-list.list-mode .tz-body {
+  flex-direction: row;
+  align-items: baseline;
+  text-align: right;
+  gap: 8px;
+}
+
+.timezone-list.list-mode .tz-time {
+  font-size: 1.15rem;
+}
+
+.timezone-list.list-mode .tz-date {
+  font-size: 0.70rem;
+}
+
+.timezone-list.list-mode .remove-btn {
+  position: relative;
+  top: auto;
+  right: auto;
+  margin-left: 12px;
+}
