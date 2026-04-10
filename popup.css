@@ -332,30 +332,108 @@ button#add-tz-btn:hover {
   padding-left: 6px;
 }
 
-/* Range Slider Styling */
-input[type="range"] {
-  -webkit-appearance: none;
-  appearance: none;
-  background: var(--input-bg);
+/* Custom Scrubber Ruler (Apple-like) */
+.scrubber-wrap {
+  position: relative;
+  width: 100%;
+  height: 48px;
+  margin-top: 24px;
+  margin-bottom: 8px;
+  box-sizing: border-box;
+}
+
+.ruler-bg {
+  position: absolute;
+  top: 14px;
+  left: 10px; /* offset by half thumb width */
+  right: 10px; /* offset by half thumb width */
+  height: 34px;
+  pointer-events: none;
+  border-bottom: 1px solid rgba(150, 150, 150, 0.2);
+}
+
+.tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  background: var(--text-secondary);
+  opacity: 0.3;
+}
+
+.tick.major {
+  height: 12px;
+  opacity: 0.6;
+}
+
+.tick.minor {
   height: 6px;
-  border-radius: 3px;
-  outline: none;
-  border: 1px solid rgba(255, 255, 255, 0.05);
 }
-input[type="range"]::-webkit-slider-thumb {
+
+.tick-label {
+  position: absolute;
+  top: 16px;
+  transform: translateX(-50%);
+  font-size: 0.55rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+input[type="range"]#hour-slider {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--accent);
-  cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  z-index: 10;
+  outline: none;
   border: none;
-  transition: transform 0.1s;
 }
-input[type="range"]:active::-webkit-slider-thumb {
-  transform: scale(1.2);
+
+input[type="range"]#hour-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 48px;
+  background: transparent;
+  cursor: grab;
+}
+
+input[type="range"]#hour-slider:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+.scrubber-tooltip {
+  position: absolute;
+  top: -14px;
+  left: 10px;
+  transform: translateX(calc(-50% + var(--shiftX, 0px)));
+  background: var(--text-primary);
+  color: var(--bg-color);
+  font-size: 0.70rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 8px;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  z-index: 5;
+}
+
+/* Tooltip tail pointer */
+.scrubber-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - var(--shiftX, 0px));
+  transform: translateX(-50%);
+  border-width: 4px;
+  border-style: solid;
+  border-color: var(--text-primary) transparent transparent transparent;
 }
 
 .tz-offset {

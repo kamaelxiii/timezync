@@ -39,10 +39,10 @@
             </svg>
           </button>
         </div>
-        <div class="slider-row" style="margin-top: 6px; display: flex; align-items: center; gap: 8px;">
-          <span style="font-size: 0.70rem; color: var(--text-secondary); font-variant-numeric: tabular-nums;">00:00</span>
-          <input type="range" id="hour-slider" min="0" max="1439" value="0" style="flex: 1; cursor: grab;">
-          <span style="font-size: 0.70rem; color: var(--text-secondary); font-variant-numeric: tabular-nums;">23:59</span>
+        <div class="scrubber-wrap" id="scrubber-wrap">
+          <div class="ruler-bg" id="ruler-bg"></div>
+          <div class="scrubber-tooltip" id="scrubber-tooltip">12:00 PM</div>
+          <input type="range" id="hour-slider" min="0" max="1439" value="0">
         </div>
     </header>
 

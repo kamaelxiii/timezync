@@ -254,7 +254,66 @@ async function init() {
 
   // Start the ticking clock
   clockTimer = setInterval(tickClock, 1000);
+  
+  // Render the new ruler
+  drawRuler();
 }
+
+function drawRuler() {
+  const rulerBg = document.getElementById('ruler-bg');
+  if (!rulerBg) return;
+  rulerBg.innerHTML = '';
+  // 24 hours
+  for (let i = 0; i <= 24; i++) {
+    const pct = (i / 24) * 100;
+    
+    // Major tick
+    const majorTick = document.createElement('div');
+    majorTick.className = 'tick major';
+    majorTick.style.left = `${pct}%`;
+    rulerBg.appendChild(majorTick);
+    
+    // Specific Apple-like label drawing
+    // We draw a label every 3 hours (e.g., 3, 6, 9, 12, 15, 18, 21) to look well-spaced
+    // Wait, let's draw every 3 hours. 0, 3, 6, 9, 12, 15, 18, 21, 24
+    if (i % 3 === 0) {
+      if (i > 0 && i < 24) { // Don't draw at exactly 0 and 24 to avoid edge clipping/overflow
+        const label = document.createElement('div');
+        label.className = 'tick-label';
+        label.style.left = `${pct}%`;
+        
+        let hrStr = '';
+        if (settings.use24HourFormat) {
+          hrStr = `${i}:00`;
+        } else {
+          let h = i;
+          let ampm = 'AM';
+          if (h >= 12) {
+            ampm = 'PM';
+            if (h > 12) h -= 12;
+          }
+          if (h === 0) h = 12;
+          hrStr = `${h} ${ampm}`;
+        }
+        label.textContent = hrStr;
+        rulerBg.appendChild(label);
+      }
+    }
+    
+    // Minor ticks
+    if (i < 24) {
+      // 3 minor ticks means every 15 minutes
+      for (let j = 1; j <= 3; j++) {
+        const minorPct = pct + ((j / 4) * (100 / 24));
+        const minorTick = document.createElement('div');
+        minorTick.className = 'tick minor';
+        minorTick.style.left = `${minorPct}%`;
+        rulerBg.appendChild(minorTick);
+      }
+    }
+  }
+}
+
 
 function tickClock() {
   if (settings.scrubMode) return; // Freeze time updates!
@@ -295,10 +354,53 @@ function updateScrubberInput() {
     hourSlider.value = mins;
   }
   
+  
   if (unixTimestampEl) {
     if (document.activeElement !== unixTimestampEl) {
       unixTimestampEl.value = Math.floor(scrubberTime.toMillis() / 1000);
     }
+  }
+
+  updateScrubberTooltip(mins, scrubberTime);
+}
+
+function updateScrubberTooltip(mins, scrubberTime) {
+  const tooltip = document.getElementById('scrubber-tooltip');
+  if (!tooltip) return;
+  const percent = mins / 1439;
+  tooltip.style.left = `calc(10px + ${percent} * (100% - 20px))`;
+  
+  const timeFormat = settings.use24HourFormat ? 'HH:mm' : 'h:mm a';
+  let timeStr = scrubberTime.toFormat(timeFormat);
+  
+  // To mimic the offset look from the image selectively, if offset is not 0
+  if (relativeOffsetSeconds !== 0) {
+    const totalMinutes = Math.floor(relativeOffsetSeconds / 60);
+    const hrs = Math.floor(Math.abs(totalMinutes) / 60);
+    const mns = Math.abs(totalMinutes) % 60;
+    const sign = totalMinutes >= 0 ? '+' : '-';
+    // example: +5h00
+    const offsetStr = `${sign}${hrs}h${mns.toString().padStart(2, '0')}`;
+    tooltip.textContent = `${timeStr} (${offsetStr})`;
+  } else {
+    tooltip.textContent = timeStr;
+  }
+  
+  // Smart boundary collision detection
+  tooltip.style.setProperty('--shiftX', '0px'); // Reset first to measure true center
+  const rect = tooltip.getBoundingClientRect();
+  const wrap = document.getElementById('scrubber-wrap').getBoundingClientRect();
+  
+  let shiftX = 0;
+  // 4px edge padding
+  if (rect.left < wrap.left + 4) {
+    shiftX = (wrap.left + 4) - rect.left;
+  } else if (rect.right > wrap.right - 4) {
+    shiftX = (wrap.right - 4) - rect.right;
+  }
+  
+  if (shiftX !== 0) {
+    tooltip.style.setProperty('--shiftX', `${shiftX}px`);
   }
 }
 
@@ -376,6 +478,8 @@ function handlePin() {
 async function handleFormatToggle(e) {
   settings.use24HourFormat = e.target.checked;
   await saveSettings(settings);
+  drawRuler(); // Redraw ruler labels
+  updateScrubberInput(); // Update tooltip format
   renderTimezones();
 }
 
