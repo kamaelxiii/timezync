@@ -12,6 +12,46 @@ let clockTimer = null;
 let draggedItem = null; // Track drag state
 let allTimezoneOptions = []; 
 
+// Custom Sky Gradients based on the provided reference image
+const skyGradients = [
+  { time: 0,  top: [10, 16, 52],     bottom: [38, 70, 166] },    // Night
+  { time: 5,  top: [10, 16, 52],     bottom: [38, 70, 166] },    // Night (pre-dawn)
+  { time: 7,  top: [92, 107, 247],   bottom: [255, 203, 143] },  // Morning
+  { time: 12, top: [35, 137, 218],   bottom: [165, 235, 230] },  // Noon
+  { time: 18, top: [206, 41, 88],    bottom: [255, 178, 42] },   // Sunset
+  { time: 20, top: [10, 16, 52],     bottom: [38, 70, 166] },    // Nightfall
+  { time: 24, top: [10, 16, 52],     bottom: [38, 70, 166] }     // Night wrap
+];
+
+function interpolateColor(color1, color2, factor) {
+  const result = color1.slice();
+  for (let i = 0; i < 3; i++) {
+    result[i] = Math.round(result[i] + factor * (color2[i] - color1[i]));
+  }
+  return result;
+}
+
+function getGradientForTime(hourDecimal) {
+  let startNode = skyGradients[0];
+  let endNode = skyGradients[1];
+  
+  for (let i = 0; i < skyGradients.length - 1; i++) {
+    if (hourDecimal >= skyGradients[i].time && hourDecimal <= skyGradients[i+1].time) {
+      startNode = skyGradients[i];
+      endNode = skyGradients[i+1];
+      break;
+    }
+  }
+  
+  const range = endNode.time - startNode.time;
+  const factor = range === 0 ? 0 : (hourDecimal - startNode.time) / range;
+  
+  const topColor = interpolateColor(startNode.top, endNode.top, factor);
+  const bottomColor = interpolateColor(startNode.bottom, endNode.bottom, factor);
+  
+  return `linear-gradient(to bottom, rgb(${topColor.join(',')}) 0%, rgb(${bottomColor.join(',')}) 100%)`;
+}
+
 // DOM Elements
 const primaryTimeInput = document.getElementById('primary-time');
 const customCalIcon = document.getElementById('custom-cal-icon');
@@ -602,16 +642,19 @@ function renderTimezones() {
       }
 
       if (oppositeAbbr) {
-        displayOffsetString = `<span style="font-weight:600; color:var(--accent)">${abbr} Active</span> <span style="color:var(--text-secondary); margin-left:2px; font-size:0.65rem">(${oppositeAbbr} inactive)</span> <span class="tz-relative-diff">${diffText}</span>`;
+        displayOffsetString = `<span style="font-weight:600;">${abbr} Active</span> <span style="opacity:0.75; margin-left:2px; font-size:0.65rem">(${oppositeAbbr} inactive)</span> <span class="tz-relative-diff">${diffText}</span>`;
       } else {
-        displayOffsetString = `<span style="font-weight:600; color:var(--accent)">${abbr} Active</span> <span class="tz-relative-diff">${diffText}</span>`;
+        displayOffsetString = `<span style="font-weight:600;">${abbr} Active</span> <span class="tz-relative-diff">${diffText}</span>`;
       }
     }
 
     const card = document.createElement('div');
     card.className = 'tz-card';
     card.draggable = true;
-    card.dataset.index = index; // Store for sorting
+    card.dataset.index = index; 
+    
+    const hourDecimal = targetTime.hour + targetTime.minute / 60;
+    card.style.background = getGradientForTime(hourDecimal);
 
     card.innerHTML = `
       <div class="tz-info">
